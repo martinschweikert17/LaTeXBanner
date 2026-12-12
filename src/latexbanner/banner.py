@@ -1,16 +1,16 @@
-"""Banner-Erzeugung.
+"""Banner generation.
 
-Gestaltungsprinzip
-------------------
-Die Ebenen 2-7 verwenden die FIGlet-Fonts von Glenn Chappell (Big, Standard,
-Small) mit gleicher Strichführung; nur die Größe ändert sich. Für die oberste
-Größe (0-1) gibt es in dieser Familie keinen größeren Font, daher Colossal.
-Alle enthalten Ä Ö Ü ä ö ü ß. (Mini ist zu klein, um lesbar zu sein.)
+Design principle
+----------------
+Levels 2-7 use Glenn Chappell's FIGlet fonts (Big, Standard, Small) with the
+same stroke style; only the size changes. The family has no larger font for
+the top size (0-1), so it uses Colossal. All of them include Ä Ö Ü ä ö ü ß.
+(Mini is too small to be legible.)
 
-Je zwei Ebenen teilen sich eine Größe; die Linien über und unter dem
-Schriftzug unterscheiden sie (siehe ``LEVELS``). Eine Linie aus einem
-Zeichen läuft über die Breite des Schriftzugs, eine längere Zeichenkette
-(z. B. ``"-------"``) wird unverändert als kurze Linie ausgegeben.
+Each pair of levels shares one size; the rules above and below the lettering
+tell them apart (see ``LEVELS``). A rule given as a single character spans
+the width of the lettering; a longer string (e.g. ``"-------"``) is printed
+as is, as a short rule.
 """
 
 from __future__ import annotations
@@ -24,14 +24,14 @@ import pyfiglet
 class Level:
     name: str
     font: str
-    above: str         # Linie über dem Schriftzug ("" = keine)
-    below: str         # Linie unter dem Schriftzug ("" = keine)
+    above: str         # rule above the lettering ("" = none)
+    below: str         # rule below the lettering ("" = none)
 
 
 LEVELS: dict[str, Level] = {
     lv.name: lv
     for lv in (
-        #     Ebene            Font        oben        unten
+        #     level            font        above       below
         Level("top",           "colossal", "=",        "="),
         Level("part",          "colossal", "",         "-"),
         Level("chapter",       "big",      "=",        "="),
@@ -53,7 +53,7 @@ def _figlet(font: str) -> pyfiglet.Figlet:
 
 
 def unsupported_chars(text: str, level: str) -> set[str]:
-    """Zeichen, die der Font der Ebene nicht darstellen kann."""
+    """Characters the font of the level cannot render."""
     chars = _figlet(LEVELS[level].font).Font.chars
     return {c for c in text if c != "\n" and ord(c) not in chars}
 
@@ -69,13 +69,13 @@ def _render_line(text: str, font: str) -> list[str]:
 
 def render(text: str, level: str = "section", comment: str = "% ",
            rule_width: int | None = None) -> str:
-    """Erzeugt das Banner für ``text`` auf Ebene ``level``.
+    """Return the banner for ``text`` at level ``level``.
 
-    Zeilenumbrüche in ``text`` erzeugen mehrzeilige Banner.
-    ``comment`` wird jeder Ausgabezeile vorangestellt (Standard: ``"% "``;
-    ``""`` für Ausgabe ohne Kommentarzeichen).
-    ``rule_width`` legt die Länge durchgehender Linien fest (Standard: Breite
-    des Schriftzugs); kurze Linien wie ``"-------"`` bleiben unverändert.
+    Line breaks in ``text`` produce multi-line banners.
+    ``comment`` is put in front of every output line (default: ``"% "``;
+    ``""`` for output without comment characters).
+    ``rule_width`` sets the length of full-width rules (default: width of
+    the lettering); short rules such as ``"-------"`` stay unchanged.
     """
     lv = LEVELS[level]
     rows: list[str] = []

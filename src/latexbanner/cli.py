@@ -1,4 +1,4 @@
-"""Kommandozeile: latexbanner [-l EBENE] [--comment STR] TEXT ..."""
+"""Command line: latexbanner [-l LEVEL] [--comment STR] TEXT ..."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 from . import __version__
 from .banner import LEVELS, render, unsupported_chars
 
-# LaTeX-Namen und Kurzformen als Aliase
+# LaTeX names and short forms as aliases
 ALIASES = {
     "toplevel": "top",
     "\\part": "part",
@@ -28,38 +28,38 @@ def _level(value: str) -> str:
     v = ALIASES.get(v, v)
     if v not in LEVELS:
         raise argparse.ArgumentTypeError(
-            f"unbekannte Ebene '{value}' (erlaubt: {', '.join(LEVELS)} oder 0-7)")
+            f"unknown level '{value}' (allowed: {', '.join(LEVELS)} or 0-7)")
     return v
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="latexbanner",
-        description="Abgestimmte ASCII-Banner zur Gliederung von LaTeX-Quelltexten.",
-        epilog="Ebenen: " + ", ".join(f"{i}={n}" for i, n in enumerate(LEVELS)),
+        description="Matching ASCII banners for structuring LaTeX source files.",
+        epilog="Levels: " + ", ".join(f"{i}={n}" for i, n in enumerate(LEVELS)),
     )
     p.add_argument("text", nargs="*",
-                   help="Bannertext (ohne Angabe: von stdin; '\\n' = Zeilenumbruch)")
+                   help="banner text (if omitted: from stdin; '\\n' = line break)")
     p.add_argument("-l", "--level", type=_level, default="section",
-                   help="Gliederungsebene (Standard: section)")
+                   help="sectioning level (default: section)")
     p.add_argument("-c", "--comment", default="% ", metavar="STR",
-                   help="STR vor jede Zeile setzen (Standard: '%% '; "
-                        "--comment '' für Ausgabe ohne Kommentarzeichen)")
+                   help="put STR in front of every line (default: '%% '; "
+                        "--comment '' prints without comment characters)")
     p.add_argument("-w", "--rule-width", type=int, metavar="N",
-                   help="feste Linienlänge (Standard: Breite des Schriftzugs)")
+                   help="fixed rule length (default: width of the lettering)")
     p.add_argument("--demo", action="store_true",
-                   help="alle Ebenen mit dem Text (oder einem Beispiel) zeigen")
+                   help="show all levels with the text (or an example)")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     a = p.parse_args(argv)
 
     if a.text:
         text = " ".join(a.text)
     elif a.demo:
-        text = "Größenübersicht"
+        text = "Overview"
     elif not sys.stdin.isatty():
         text = sys.stdin.read().strip("\n")
     else:
-        p.error("kein Text angegeben")
+        p.error("no text given")
     text = text.replace("\\n", "\n")
 
     levels = list(LEVELS) if a.demo else [a.level]
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         for i, lv in enumerate(levels):
             bad = unsupported_chars(text, lv)
             if bad:
-                print(f"latexbanner: Font für '{lv}' kann nicht darstellen: "
+                print(f"latexbanner: font for '{lv}' cannot render: "
                       + " ".join(sorted(bad)), file=sys.stderr)
             if a.demo:
                 if i:
@@ -76,9 +76,9 @@ def main(argv: list[str] | None = None) -> int:
             print(render(text, lv, a.comment, a.rule_width))
         sys.stdout.flush()
     except BrokenPipeError:
-        # Leser (z. B. head) hat die Pipe geschlossen: still beenden.
-        # stdout auf /dev/null umlenken, damit der Flush beim Beenden
-        # nicht erneut scheitert.
+        # The reader (e.g. head) closed the pipe: exit quietly.
+        # Redirect stdout to /dev/null so the flush at exit does not
+        # fail again.
         devnull = os.open(os.devnull, os.O_WRONLY)
         os.dup2(devnull, sys.stdout.fileno())
         return 1

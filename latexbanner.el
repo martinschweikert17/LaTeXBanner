@@ -1,21 +1,21 @@
-;;; latexbanner.el --- ASCII-Banner zur Gliederung von LaTeX-Quelltexten  -*- lexical-binding: t; -*-
+;;; latexbanner.el --- ASCII banners for structuring LaTeX source files  -*- lexical-binding: t; -*-
 
-;; Version: 0.2.0
+;; Version: 0.2.1
 ;; Package-Requires: ((emacs "25.1"))
 ;; Keywords: tex
 
 ;;; Commentary:
 
-;; `latex-banner' fragt nach einem Text, ermittelt die Gliederungsebene
-;; der aktuellen Zeile, ruft ~/bin/latexbanner auf und fügt das Banner
-;; unmittelbar über der aktuellen Zeile ein.
+;; `latex-banner' asks for a text, determines the sectioning level of
+;; the current line, calls ~/bin/latexbanner and inserts the banner
+;; directly above the current line.
 ;;
-;; Ebene: Steht in der aktuellen Zeile ein Gliederungsbefehl (\part,
-;; \chapter, \section, \subsection, ... \subparagraph, auch mit * oder
-;; [Kurztitel]), gilt dessen Ebene; sonst "top".
+;; Level: if the current line holds a sectioning command (\part,
+;; \chapter, \section, \subsection, ... \subparagraph, also with * or
+;; [short title]), its level is used; otherwise "top".
 ;;
-;; Installation: tools/install.py kopiert diese Datei nach ~/emacs;
-;; ~/.emacs lädt sie, wenn der LaTeX-Modus eingeschaltet wird:
+;; Installation: tools/install.py copies this file to ~/emacs;
+;; ~/.emacs loads it when the LaTeX mode is turned on:
 ;;
 ;;   (add-hook 'latex-mode-hook
 ;;             (lambda () (load (expand-file-name "~/emacs/latexbanner.el") nil t)))
@@ -25,46 +25,46 @@
 (require 'subr-x)
 
 (defgroup latex-banner nil
-  "ASCII-Banner zur Gliederung von LaTeX-Quelltexten."
+  "ASCII banners for structuring LaTeX source files."
   :group 'tex
   :prefix "latex-banner-")
 
 (defcustom latex-banner-program "~/bin/latexbanner"
-  "Pfad des Programms latexbanner (das Binary aus tools/install.py)."
+  "Path of the latexbanner program (the binary built by tools/install.py)."
   :type 'string)
 
 (defcustom latex-banner-extra-args nil
-  "Zusätzliche Argumente für latexbanner, z. B. (\"--comment\" \"## \")."
+  "Extra arguments for latexbanner, e.g. (\"--comment\" \"## \")."
   :type '(repeat string))
 
 (defconst latex-banner--levels
   '("part" "chapter" "section" "subsection" "subsubsection"
     "paragraph" "subparagraph")
-  "LaTeX-Gliederungsbefehle; die Namen entsprechen den Ebenen von latexbanner.")
+  "LaTeX sectioning commands; the names match the levels of latexbanner.")
 
 (defconst latex-banner--heading-re
   (concat "^[ \t]*\\\\\\(" (regexp-opt latex-banner--levels) "\\)\\*?"
           "[ \t]*\\(?:\\[[^]\n]*\\]\\)?[ \t]*{\\([^}\n]*\\)")
-  "Gliederungsbefehl am Zeilenanfang.
-Gruppe 1: Befehl, Gruppe 2: Titel (soweit auf derselben Zeile).")
+  "Sectioning command at the start of a line.
+Group 1: command, group 2: title (as far as it is on the same line).")
 
 (defvar latex-banner-history nil
-  "Verlauf der eingegebenen Bannertexte.")
+  "History of entered banner texts.")
 
 (defun latex-banner--heading-at-line ()
-  "Liefert (EBENE . TITEL), wenn die Zeile am Punkt eine Überschrift ist."
+  "Return (LEVEL . TITLE) if the line at point is a heading."
   (save-excursion
     (beginning-of-line)
     (when (looking-at latex-banner--heading-re)
       (cons (match-string-no-properties 1) (match-string-no-properties 2)))))
 
 (defun latex-banner-current-heading ()
-  "Liefert (EBENE . TITEL) für die aktuelle Zeile; EBENE \"top\", wenn keine."
+  "Return (LEVEL . TITLE) for the current line; LEVEL is \"top\" if none."
   (or (latex-banner--heading-at-line)
       (cons "top" nil)))
 
 (defun latex-banner--run (text level)
-  "Ruft latexbanner für TEXT auf Ebene LEVEL auf und liefert die Ausgabe."
+  "Call latexbanner for TEXT at level LEVEL and return its output."
   (let ((errfile (make-temp-file "latexbanner-err")))
     (unwind-protect
         (with-temp-buffer
@@ -78,7 +78,7 @@ Gruppe 1: Befehl, Gruppe 2: Titel (soweit auf derselben Zeile).")
                         (insert-file-contents errfile)
                         (string-trim (buffer-string)))))
             (unless (eql status 0)
-              (error "latexbanner fehlgeschlagen (%s): %s" status err))
+              (error "latexbanner failed (%s): %s" status err))
             (unless (string-empty-p err)
               (message "%s" err))
             (buffer-string)))
@@ -86,15 +86,15 @@ Gruppe 1: Befehl, Gruppe 2: Titel (soweit auf derselben Zeile).")
 
 ;;;###autoload
 (defun latex-banner (text &optional level)
-  "Fügt ein Banner mit TEXT unmittelbar über der aktuellen Zeile ein.
-Die Ebene ist die des Gliederungsbefehls in der aktuellen Zeile,
-sonst \"top\"; mit Präfixargument wird sie abgefragt. \\n in TEXT
-erzeugt einen Zeilenumbruch."
+  "Insert a banner with TEXT directly above the current line.
+The level is that of the sectioning command in the current line,
+otherwise \"top\"; with a prefix argument it is asked for. \\n in
+TEXT produces a line break."
   (interactive
    (let* ((heading (latex-banner-current-heading))
           (level (if current-prefix-arg
                      (completing-read
-                      "Ebene: " (cons "top" latex-banner--levels) nil t
+                      "Level: " (cons "top" latex-banner--levels) nil t
                       nil nil (car heading))
                    (car heading)))
           (default (cdr heading))
@@ -105,7 +105,7 @@ erzeugt einen Zeilenumbruch."
                  nil 'latex-banner-history default)))
      (list text level)))
   (when (string-empty-p text)
-    (user-error "Kein Text angegeben"))
+    (user-error "No text given"))
   (let* ((level (or level (car (latex-banner-current-heading))))
          (banner (latex-banner--run text level)))
     (beginning-of-line)

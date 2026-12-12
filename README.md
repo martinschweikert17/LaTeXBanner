@@ -1,13 +1,13 @@
 # latexbanner
 
-Abgestimmte ASCII-Banner zur optischen Gliederung von LaTeX-Quelltexten.
+Matching ASCII banners for visually structuring LaTeX source files.
 
-Die Ebenen 2–7 nutzen die FIGlet-Fonts von Glenn Chappell (Big, Standard,
-Small): gleiche Strichführung, nur die Größe ändert sich. Für 0–1 gibt es in
-dieser Familie nichts Größeres, daher Colossal. Alle enthalten Ä Ö Ü ä ö ü ß. Je zwei Ebenen teilen sich
-eine Größe und unterscheiden sich durch die Linien:
+Levels 2–7 use Glenn Chappell's FIGlet fonts (Big, Standard, Small): the same
+stroke style, only the size changes. The family has nothing larger for levels
+0–1, so those use Colossal. All of these fonts include Ä Ö Ü ä ö ü ß. Each pair
+of levels shares one size and is told apart by its rules:
 
-| Nr | Ebene           | Font     | oben       | unten      |
+| No | Level           | Font     | above      | below      |
 |----|-----------------|----------|------------|------------|
 | 0  | top             | Colossal | `===`      | `===`      |
 | 1  | `\part`         | Colossal | –          | `---`      |
@@ -18,61 +18,103 @@ eine Größe und unterscheiden sich durch die Linien:
 | 6  | `\paragraph`    | Small    | `-------`  | `-------`  |
 | 7  | `\subparagraph` | Small    | –          | `-------`  |
 
-`===`/`---` laufen über die ganze Breite des Schriftzugs, `-------` ist eine
-kurze Linie fester Länge.
+`===`/`---` span the full width of the lettering; `-------` is a short rule of
+fixed length.
+
+Example (`latexbanner -l section 'Foo'`):
+
+    % =================
+    %  ______
+    % |  ____|
+    % | |__ ___   ___
+    % |  __/ _ \ / _ \
+    % | | | (_) | (_) |
+    % |_|  \___/ \___/
+    % -----------------
 
 ## Installation
 
-### Fertiges Binary aus einem Release
+### Prebuilt binary from a release
 
-Unter [Releases](https://github.com/martinschweikert17/LaTeXBanner/releases)
-liegt zu jeder Version ein eigenständiges Binary für Linux x86-64
-(`latexbanner-<version>-linux-x86_64`, gebaut mit PyInstaller). Es braucht
-weder Python noch pyfiglet. Das Repo ist privat; zum Herunterladen ist daher
-ein Zugang nötig, z. B. über die GitHub-CLI (`gh auth login`):
+Every [release](https://github.com/martinschweikert17/LaTeXBanner/releases)
+comes with a standalone binary for Linux x86-64
+(`latexbanner-<version>-linux-x86_64`, built with PyInstaller). It needs
+neither Python nor pyfiglet:
 
-    gh release download v0.2.0 --repo martinschweikert17/LaTeXBanner \
-        --pattern 'latexbanner-*-linux-x86_64' --dir /tmp
-    install -m 755 /tmp/latexbanner-0.2.0-linux-x86_64 ~/bin/latexbanner
+    curl -L -o ~/bin/latexbanner \
+        https://github.com/martinschweikert17/LaTeXBanner/releases/download/v0.2.1/latexbanner-0.2.1-linux-x86_64
+    chmod 755 ~/bin/latexbanner
     latexbanner --version
 
-Ohne Versionsangabe (`gh release download --repo …`) lädt `gh` das neueste
-Release. Die Emacs-Anbindung `latexbanner.el` ist im Quellcode-Archiv des
-Releases enthalten; sie gehört nach `~/emacs` (siehe unten).
+or with the GitHub CLI (without a version, `gh` fetches the latest release):
 
-### Aus dem Quellcode
+    gh release download --repo martinschweikert17/LaTeXBanner \
+        --pattern 'latexbanner-*-linux-x86_64' --dir /tmp
 
-    pipx install .          # oder: pip install .
+The licenses of the bundled third-party components are attached to each
+release as `THIRD_PARTY_LICENSES.md`. The Emacs integration `latexbanner.el`
+is part of the release's source archive (see below).
 
-Vollständige Installation (in PyCharm: Run Configuration „latexbanner installieren“):
+### From source
+
+    pipx install .          # or: pip install .
+
+Full installation (in PyCharm: run configuration "latexbanner install"):
 
     pip install -e '.[build]'
     python tools/install.py
 
-Das baut das eigenständige Binary `~/bin/latexbanner` (läuft ohne venv) und
-kopiert `latexbanner.el` nach `~/emacs`, falls sie sich geändert hat.
-Emacs lädt `~/emacs/latexbanner.el` beim Einschalten des LaTeX-Modus
-(Hooks in `~/emacs/latexbanner-setup.el`, eingebunden von `~/.emacs`).
+This builds the standalone binary `~/bin/latexbanner` (runs without a venv)
+with only the fonts it uses, regenerates `THIRD_PARTY_LICENSES.md`, and copies
+`latexbanner.el` to `~/emacs` if it has changed.
 
-In Emacs fügt `M-x latex-banner` oder **`C-l C-i C-b`** („LaTeX insert
-banner“) ein Banner unmittelbar über der aktuellen Zeile ein. Steht dort ein
-Gliederungsbefehl (`\section{…}` usw.), gilt dessen Ebene, sonst `top`; der
-Titel ist als Text vorgegeben.
-Mit `C-u` davor wird die Ebene abgefragt.
+## Usage
 
-## Verwendung
-
-    latexbanner -l chapter 'Einführung'
-    latexbanner -l 3 'Mäßige Übung\nzweite Zeile'
-    latexbanner --comment '' 'Ohne Kommentarzeichen'
-    latexbanner --demo 'Größenübersicht'    # alle Ebenen ansehen
+    latexbanner -l chapter 'Introduction'
+    latexbanner -l 3 'Größe und Maße\nsecond line'
+    latexbanner --comment '' 'Without comment characters'
+    latexbanner --demo 'Overview'    # show all levels
     echo 'Text' | latexbanner -l subsection
 
-Optionen:
+Options:
 
-* `-l, --level` – Ebene als Name (`section`, `\section`), `toplevel` oder Zahl 0–7 (Standard: `section`)
-* `-c, --comment STR` – setzt `STR` vor jede Zeile (Standard: `% `; `--comment ''` gibt ohne Kommentarzeichen aus)
-* `-w, --rule-width N` – feste Linienlänge statt Breite des Schriftzugs (nur für durchgehende Linien)
-* `--demo` – zeigt alle Ebenen
+* `-l, --level` – level as a name (`section`, `\section`), `toplevel`, or a number 0–7 (default: `section`)
+* `-c, --comment STR` – put `STR` in front of every line (default: `% `; `--comment ''` prints without comment characters)
+* `-w, --rule-width N` – fixed rule length instead of the width of the lettering (full-width rules only)
+* `--demo` – show all levels
 
-Zeichen, die die Fonts nicht enthalten (z. B. `€`), werden ausgelassen; darauf weist eine Warnung auf stderr hin.
+Characters the fonts do not contain (e.g. `€`) are left out; a warning on
+stderr points this out.
+
+## Emacs
+
+`latexbanner.el` provides `M-x latex-banner`: it asks for the text and inserts
+the banner directly above the current line. If that line holds a sectioning
+command (`\section{…}` etc.), its level is used and its title is offered as
+the default text; otherwise the level is `top`. With `C-u` in front, the level
+is asked for. The command calls `~/bin/latexbanner` (customizable as
+`latex-banner-program`).
+
+Load it when the LaTeX mode is turned on, e.g. in `~/.emacs`:
+
+```elisp
+(defun my-load-latexbanner ()
+  (load (expand-file-name "~/emacs/latexbanner.el") nil t))
+(add-hook 'latex-mode-hook #'my-load-latexbanner)   ; built-in latex-mode
+(add-hook 'LaTeX-mode-hook #'my-load-latexbanner)   ; AUCTeX
+```
+
+The author binds it to `C-l C-i C-b` ("LaTeX insert banner") in a personal
+`C-l` prefix map; any key works, e.g.:
+
+```elisp
+(autoload 'latex-banner (expand-file-name "~/emacs/latexbanner.el") nil t)
+(global-set-key (kbd "C-c b") #'latex-banner)
+```
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). The binary contains third-party components
+(pyfiglet, FIGlet fonts, Python, zlib, Expat, PyInstaller bootloader); their
+licenses are listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md),
+which `tools/install.py` regenerates on every build.

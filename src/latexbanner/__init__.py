@@ -1,8 +1,8 @@
-"""latexbanner – abgestimmte ASCII-Banner für LaTeX-Gliederungsebenen."""
+"""latexbanner – matching ASCII banners for LaTeX sectioning levels."""
 
 from .banner import LEVELS, render
 
 __all__ = ["LEVELS", "render"]
-# Einzige Quelle der Versionsnummer: pyproject.toml liest sie von hier,
-# tools/install.py gleicht die Kopfzeile von latexbanner.el daran an.
-__version__ = "0.2.0"
+# Single source of the version number: pyproject.toml reads it from here,
+# tools/install.py syncs the header line of latexbanner.el with it.
+__version__ = "0.2.1"

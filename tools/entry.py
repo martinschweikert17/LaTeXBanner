@@ -1,4 +1,4 @@
-"""Einstiegspunkt für das PyInstaller-Binary (absoluter Import nötig)."""
+"""Entry point for the PyInstaller binary (needs an absolute import)."""
 
 from latexbanner.cli import main
 

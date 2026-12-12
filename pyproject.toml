@@ -1,11 +1,13 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "latexbanner"
-dynamic = ["version"]        # aus src/latexbanner/__init__.py
-description = "Abgestimmte ASCII-Banner zur Gliederung von LaTeX-Quelltexten"
+dynamic = ["version"]        # from src/latexbanner/__init__.py
+description = "Matching ASCII banners for structuring LaTeX source files"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["pyfiglet>=1.0"]
