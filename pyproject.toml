@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "latexbanner"
+version = "0.1.0"
+description = "Abgestimmte ASCII-Banner zur Gliederung von LaTeX-Quelltexten"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pyfiglet>=1.0"]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6"]
+
+[project.scripts]
+latexbanner = "latexbanner.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
