@@ -33,8 +33,12 @@ Vollständige Installation (in PyCharm: Run Configuration „latexbanner install
 Das baut das eigenständige Binary `~/bin/latexbanner` (läuft ohne venv) und
 kopiert `latexbanner.el` nach `~/emacs`, falls sie sich geändert hat.
 Emacs lädt `~/emacs/latexbanner.el` beim Einschalten des LaTeX-Modus
-(siehe `~/.emacs`); danach fügt `M-x latex-banner` ein Banner über der
-aktuellen Zeile ein.
+(Hooks in `~/emacs/latexbanner-setup.el`, eingebunden von `~/.emacs`).
+
+In Emacs fügt `M-x latex-banner` oder **`C-l C-i l b`** ein Banner unmittelbar
+über der aktuellen Zeile ein. Steht dort ein Gliederungsbefehl (`\section{…}`
+usw.), gilt dessen Ebene, sonst `top`; der Titel ist als Text vorgegeben.
+Mit `C-u` davor wird die Ebene abgefragt.
 
 ## Verwendung
 
