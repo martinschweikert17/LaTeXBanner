@@ -23,6 +23,25 @@ kurze Linie fester Länge.
 
 ## Installation
 
+### Fertiges Binary aus einem Release
+
+Unter [Releases](https://github.com/martinschweikert17/LaTeXBanner/releases)
+liegt zu jeder Version ein eigenständiges Binary für Linux x86-64
+(`latexbanner-<version>-linux-x86_64`, gebaut mit PyInstaller). Es braucht
+weder Python noch pyfiglet. Das Repo ist privat; zum Herunterladen ist daher
+ein Zugang nötig, z. B. über die GitHub-CLI (`gh auth login`):
+
+    gh release download v0.2.0 --repo martinschweikert17/LaTeXBanner \
+        --pattern 'latexbanner-*-linux-x86_64' --dir /tmp
+    install -m 755 /tmp/latexbanner-0.2.0-linux-x86_64 ~/bin/latexbanner
+    latexbanner --version
+
+Ohne Versionsangabe (`gh release download --repo …`) lädt `gh` das neueste
+Release. Die Emacs-Anbindung `latexbanner.el` ist im Quellcode-Archiv des
+Releases enthalten; sie gehört nach `~/emacs` (siehe unten).
+
+### Aus dem Quellcode
+
     pipx install .          # oder: pip install .
 
 Vollständige Installation (in PyCharm: Run Configuration „latexbanner installieren“):
@@ -36,8 +55,9 @@ Emacs lädt `~/emacs/latexbanner.el` beim Einschalten des LaTeX-Modus
 (Hooks in `~/emacs/latexbanner-setup.el`, eingebunden von `~/.emacs`).
 
 In Emacs fügt `M-x latex-banner` oder **`C-l C-i C-b`** („LaTeX insert
-banner“) ein Banner unmittelbar über der aktuellen Zeile ein. Steht dort ein Gliederungsbefehl (`\section{…}`
-usw.), gilt dessen Ebene, sonst `top`; der Titel ist als Text vorgegeben.
+banner“) ein Banner unmittelbar über der aktuellen Zeile ein. Steht dort ein
+Gliederungsbefehl (`\section{…}` usw.), gilt dessen Ebene, sonst `top`; der
+Titel ist als Text vorgegeben.
 Mit `C-u` davor wird die Ebene abgefragt.
 
 ## Verwendung
