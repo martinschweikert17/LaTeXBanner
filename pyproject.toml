@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "latexbanner"
-version = "0.1.0"
+dynamic = ["version"]        # aus src/latexbanner/__init__.py
 description = "Abgestimmte ASCII-Banner zur Gliederung von LaTeX-Quelltexten"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -15,6 +15,9 @@ build = ["pyinstaller>=6"]
 
 [project.scripts]
 latexbanner = "latexbanner.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "latexbanner.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
