@@ -35,8 +35,8 @@ kopiert `latexbanner.el` nach `~/emacs`, falls sie sich geändert hat.
 Emacs lädt `~/emacs/latexbanner.el` beim Einschalten des LaTeX-Modus
 (Hooks in `~/emacs/latexbanner-setup.el`, eingebunden von `~/.emacs`).
 
-In Emacs fügt `M-x latex-banner` oder **`C-l C-i l b`** ein Banner unmittelbar
-über der aktuellen Zeile ein. Steht dort ein Gliederungsbefehl (`\section{…}`
+In Emacs fügt `M-x latex-banner` oder **`C-l C-i C-b`** („LaTeX insert
+banner“) ein Banner unmittelbar über der aktuellen Zeile ein. Steht dort ein Gliederungsbefehl (`\section{…}`
 usw.), gilt dessen Ebene, sonst `top`; der Titel ist als Text vorgegeben.
 Mit `C-u` davor wird die Ebene abgefragt.
 
