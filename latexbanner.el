@@ -1,6 +1,6 @@
 ;;; latexbanner.el --- ASCII-Banner zur Gliederung von LaTeX-Quelltexten  -*- lexical-binding: t; -*-
 
-;; Version: 0.1.0
+;; Version: 0.2.0
 ;; Package-Requires: ((emacs "25.1"))
 ;; Keywords: tex
 
